@@ -133,3 +133,6 @@ Originals collected from <https://www.zimmers.net/cbmpics/cbm/c64/>.
 Built and iterated with the `skill-creator` workflow. Each `SKILL.md` gist was
 written against — and cross-checked with — the sliced primary sources in its own
 `references/`.
+
+`tests/vice/` runs the trickier code examples in an emulator; see its
+[README](tests/vice/README.md).
