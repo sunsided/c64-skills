@@ -14,6 +14,8 @@ benchmark/
 ├── run_routing.py            # routing benchmark (forced-choice skill selection)
 ├── run_functional.py         # with-skill vs baseline answer generation
 ├── run_grading.py            # strict assertion grader for functional runs
+├── claude_cli.py             # shared isolated `claude -p` call used by all three
+├── check_tables.py           # offline check of the opcode and SID note tables
 ├── routing_evals.json        # 62 labeled routing queries (+ acceptable alternates)
 ├── functional_evals.json     # 18 mainstream tasks + fact-checkable assertions
 ├── functional_evals_hard.json# 14 long-tail/obscure tasks + assertions
@@ -26,13 +28,19 @@ benchmark/
 ## Reproduce
 
 ```sh
-# routing (reads the 18 live descriptions, routes each query 3x for stability)
-python3 run_routing.py routing_evals.json iteration-1/routing_results.json
+# offline check of the opcode + note tables (no model calls)
+python3 check_tables.py
+
+# routing: one pass per call; the results below are three passes
+for n in "" _run2 _run3; do
+  python3 run_routing.py routing_evals.json iteration-1/routing_results$n.json
+done
 
 # functional: generate answers (with-skill vs baseline) then grade
 python3 run_functional.py functional_evals.json iteration-1
 python3 run_grading.py iteration-1
-python3 functional_evals_hard.json iteration-2   # (see run_functional.py args)
+python3 run_functional.py functional_evals_hard.json iteration-2
+python3 run_grading.py iteration-2
 
 # aggregate + view (from the skill-creator dir)
 python3 -m scripts.aggregate_benchmark <repo>/benchmark/iteration-1 --skill-name c64
@@ -41,6 +49,12 @@ python3 <skill-creator>/eval-viewer/generate_review.py iteration-1 --benchmark i
 
 Scripts derive the repo path from their own location, so they read whatever the
 current `SKILL.md` descriptions are — re-run after editing a description.
+
+Each model call runs with `--safe-mode --tools "" --setting-sources ""` in an empty
+directory, so installed skills, plugins,
+MCP servers, `CLAUDE.md` and file access cannot leak into the baseline. The results
+below predate that isolation. A failed model call or an incomplete grading stops the
+script with an error instead of being scored.
 
 ## Results (2026-05-23)
 

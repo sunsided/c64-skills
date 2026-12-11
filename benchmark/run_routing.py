@@ -6,14 +6,13 @@ query asks a fresh `claude -p` instance to pick the single best skill (or 'none'
 Scores predicted vs expected(+acceptable) and writes results.json + a confusion
 matrix. Re-run after editing descriptions to measure improvement.
 """
-import json, os, re, subprocess, sys, concurrent.futures as cf
+import json, re, sys, concurrent.futures as cf
 from pathlib import Path
 
+from claude_cli import ask
+
 REPO = Path(__file__).resolve().parent.parent
-MODEL = "claude-opus-4-7"
-SKILLS = ["c64","c64-basic","c64-graphics","c64-sprites","c64-vic-ii","c64-sid",
-          "c64-assembly","c64-kernal","c64-memory-map","c64-cia","c64-io","c64-disk",
-          "c64-tape","c64-game-ports","c64-petscii","c64-keyboard","c64-hardware","c64-disassembly"]
+SKILLS = sorted(p.parent.name for p in REPO.glob("c64*/SKILL.md"))
 
 def load_desc(name):
     txt = (REPO / name / "SKILL.md").read_text()
@@ -48,12 +47,7 @@ def parse(out):
 
 def run_one(item, descs):
     p = router_prompt(item["query"], descs)
-    try:
-        r = subprocess.run(["claude","-p","--model",MODEL,p],
-                           capture_output=True, text=True, timeout=120)
-        pred = parse(r.stdout)
-    except Exception as e:
-        pred = f"<error:{e}>"
+    pred = parse(ask(p, timeout=120)["result"])
     ok = (pred == item["expected"]) or (pred in item.get("acceptable", []))
     return {"id": item["id"], "query": item["query"], "expected": item["expected"],
             "acceptable": item.get("acceptable", []), "predicted": pred, "correct": ok}

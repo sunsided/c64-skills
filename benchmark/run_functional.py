@@ -7,13 +7,14 @@ For each eval, runs the same task twice via `claude -p --output-format json`:
 The closing instruction is identical in both, so the only variable is the skill.
 Emits the directory layout the skill-creator aggregator + eval-viewer expect.
 """
-import json, re, subprocess, sys, time
+import json, re, sys
 from pathlib import Path
 import concurrent.futures as cf
 
+from claude_cli import ask
+
 REPO = Path(__file__).resolve().parent.parent
 WS = Path(__file__).resolve().parent
-MODEL = "claude-opus-4-7"
 EVALS_FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else WS / "functional_evals.json"
 ITER = WS / (sys.argv[2] if len(sys.argv) > 2 else "iteration-1")
 
@@ -41,18 +42,15 @@ def run_cfg(eval, with_skill):
     rundir = ITER / f"eval-{eval['id']}" / cfg / "run-1"
     (rundir / "outputs").mkdir(parents=True, exist_ok=True)
     prompt = build_prompt(eval, with_skill)
-    t0 = time.time()
-    try:
-        r = subprocess.run(["claude","-p","--output-format","json","--model",MODEL,prompt],
-                           capture_output=True, text=True, timeout=300)
-        d = json.loads(r.stdout)
-        answer = d.get("result","")
-        u = d.get("usage",{})
-        toks = (u.get("input_tokens",0)+u.get("output_tokens",0)
-                +u.get("cache_creation_input_tokens",0)+u.get("cache_read_input_tokens",0))
-        dur = d.get("duration_ms", int((time.time()-t0)*1000))
-    except Exception as e:
-        answer = f"<ERROR: {e}>"; toks=0; dur=int((time.time()-t0)*1000)
+    # Drop old results first, so a failed call cannot leave a stale answer to grade.
+    for old in (rundir / "outputs" / "answer.md", rundir / "grading.json"):
+        old.unlink(missing_ok=True)
+    d = ask(prompt, timeout=300)
+    answer = d["result"]
+    u = d.get("usage",{})
+    toks = (u.get("input_tokens",0)+u.get("output_tokens",0)
+            +u.get("cache_creation_input_tokens",0)+u.get("cache_read_input_tokens",0))
+    dur = d["duration_ms"]
     (rundir / "outputs" / "answer.md").write_text(answer)
     (rundir / "timing.json").write_text(json.dumps(
         {"total_tokens": toks, "duration_ms": dur, "total_duration_seconds": round(dur/1000,1)}, indent=2))

@@ -2,7 +2,7 @@
 
 **Model**: <model-name>
 **Date**: 2026-05-23T11:48:18Z
-**Evals**: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 (3 runs each per configuration)
+**Evals**: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 (1 run each per configuration)
 
 ## Summary
 

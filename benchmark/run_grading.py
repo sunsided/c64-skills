@@ -5,13 +5,14 @@ Writes grading.json (schema: expectations[{text,passed,evidence}] + summary) int
 each run-1 dir. Assertions are objective C64 facts; grade strictly (a wrong
 register address or value = fail).
 """
-import json, re, subprocess, sys
+import json, re, sys
 from pathlib import Path
 import concurrent.futures as cf
 
+from claude_cli import ask
+
 WS = Path(__file__).resolve().parent
 ITER = WS / (sys.argv[1] if len(sys.argv) > 1 else "iteration-1")
-MODEL = "claude-opus-4-7"
 
 GRADER = """You are a strict grader for Commodore 64 technical answers. Given an ANSWER and a list of ASSERTIONS, decide for EACH assertion whether the answer satisfies it.
 
@@ -36,15 +37,14 @@ def grade(rundir):
     assertions = meta["assertions"]
     answer = (rundir / "outputs" / "answer.md").read_text()
     prompt = GRADER % (json.dumps(assertions, indent=2), answer[:14000])
-    try:
-        r = subprocess.run(["claude","-p","--output-format","json","--model",MODEL,prompt],
-                           capture_output=True, text=True, timeout=180)
-        content = json.loads(r.stdout).get("result","")
-        m = re.search(r"\{.*\}", content, re.S)
-        exps = json.loads(m.group(0))["expectations"]
-    except Exception as e:
-        exps = [{"text": a, "passed": False, "evidence": f"<grader error: {e}>"} for a in assertions]
-    # normalize: ensure all assertions present
+    (rundir / "grading.json").unlink(missing_ok=True)
+    content = ask(prompt, timeout=180)["result"]
+    m = re.search(r"\{.*\}", content, re.S)
+    if not m:
+        raise RuntimeError(f"{rundir}: grader returned no JSON: {content[:200]}")
+    exps = json.loads(m.group(0))["expectations"]
+    if len(exps) != len(assertions):
+        raise RuntimeError(f"{rundir}: grader returned {len(exps)} of {len(assertions)} assertions")
     passed = sum(1 for e in exps if e.get("passed"))
     total = len(exps)
     grading = {"expectations": exps,
