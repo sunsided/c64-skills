@@ -136,7 +136,7 @@ Hz reference (set by CRA bit 7). Reading and writing follow a strict order:
   consistent snapshot. (To read one register on the fly, follow a HR read with a
   10THS read to clear the latch.)
 - **Writing:** writing **Hours** *stops* the clock; it doesn't restart until you
-  write **10ths**. So write HR last-but-one and 10THS last. With CRB bit 7 = 1,
+  write **10ths**. So write HR → MIN → SEC → 10THS. With CRB bit 7 = 1,
   writes set the **alarm** (which fires the ALRM interrupt) instead of the clock.
 - All values are **BCD** — `$59` means 59, not 89.
 

@@ -68,8 +68,9 @@ skills cleanly.
 | Set | With skill | Baseline | Δ pass | Time | Tokens |
 |-----|-----------|----------|--------|------|--------|
 | iter-1 mainstream (18) | 99% | 99% | **+0.0** | 13.1s | 21.7k |
-| iter-2 long-tail (14) | 100% | 100% | **+0.0** | — | — |
+| iter-2 long-tail (14) | 100% | 100% | **+0.0** | 11.3s | 21.7k |
 | baseline iter-1 | — | — | — | 21.2s | 18.7k |
+| baseline iter-2 | — | — | — | 26.8s | 18.7k |
 
 **No correctness lift.** Baseline Opus 4.7 already answers C64 questions
 correctly to the register-bit level — even obscure facts (SID ADSR millisecond

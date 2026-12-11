@@ -24,7 +24,7 @@ text bug on the C64. Keep them straight:
 
 **The core gotcha:** `PRINT CHR$(n)` uses PETSCII; `POKE 1024+offset,n` uses
 screen codes. They are *not* the same number for the same glyph. `CHR$(65)`
-prints "A"; `POKE 1024,65` shows "▌"(spade-ish) — to get "A" in the top-left you
+prints "A"; `POKE 1024,65` shows "♠" — to get "A" in the top-left you
 `POKE 1024,1`. Letters: PETSCII "A"=65, screen-code "A"=1.
 
 ## Two ways to put a character on screen
