@@ -81,8 +81,8 @@ $D018 bits 3-1 : CB13-CB11  char memory base  = (bits 3-1) * $0800  within bank
 ```
 
 ```
-POKE 53272,(PEEK(53272)AND240)OR A   : REM A picks SCREEN base, hi nibble
-POKE 53272,(PEEK(53272)AND15) OR A   : REM A picks CHAR base, low nibble
+POKE 53272,(PEEK(53272)AND240)OR A   : REM A picks CHAR base, low nibble
+POKE 53272,(PEEK(53272)AND15) OR A   : REM A picks SCREEN base, hi nibble
 ```
 
 Char-memory `A` values (add the bank base): 0=$0000, 2=$0800, **4=$1000 ROM

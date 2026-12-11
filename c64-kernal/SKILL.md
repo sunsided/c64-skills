@@ -46,8 +46,8 @@ routine addresses are not. This indirection is the whole point of the KERNAL.
 | CHKIN/CHKOUT/CLRCHN | (above) | channel management | |
 | PLOT   | $FFF0 | Read (C=1) / set (C=0) cursor X,Y | X=row, Y=col |
 | SCNKEY | $FF9F | Scan the keyboard once | — |
-| RDTIM  | $FFDE | Read the jiffy clock (1/60 s) | → A/X/Y |
-| SETTIM | $FFDB | Set the jiffy clock | A/X/Y |
+| RDTIM  | $FFDE | Read the jiffy clock (1/60 s) | → A=low, X=mid, Y=high byte |
+| SETTIM | $FFDB | Set the jiffy clock | A=low, X=mid, Y=high byte |
 | STOP   | $FFE1 | Test the STOP key (Z=1 if pressed) | → Z, A |
 | READST | $FFB7 | Read the I/O status word ST | → A |
 | ACPTR  | $FFA5 | Input a byte from the serial (IEC) bus | → A |
@@ -77,8 +77,9 @@ To talk to a device (disk, printer, tape), the canonical sequence is:
 **SETNAM → SETLFS → OPEN → CHKIN/CHKOUT → CHRIN/CHROUT → CLRCHN → CLOSE.**
 
 ```asm
-        ; OPEN 1,8,2,"FILENAME"  then write a byte, then close
-        LDA #fnamelen
+        ; OPEN 1,8,2,"FILENAME,S,W"  then write a byte, then close
+        ; (without ",S,W" the drive opens the file for READING)
+        LDA #fnamelen      ; length incl. the ",S,W"
         LDX #<fname
         LDY #>fname
         JSR $FFBD          ; SETNAM

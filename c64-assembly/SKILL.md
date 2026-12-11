@@ -103,15 +103,17 @@ Full per-opcode byte/cycle table is in `references/instruction-set-6510.md`.
 - **NOP**
 
 Branch cheat-sheet after `CMP A,M`: `BEQ`/`BNE` = `==`/`!=`; `BCS`/`BCC` = `>=`/`<`
-unsigned; `BMI`/`BPL` = result bit7 set/clear; `BVS`/`BVC` = signed overflow.
+unsigned; `BMI`/`BPL` = result bit7 set/clear. `CMP` does **not** touch V, so
+`BVS`/`BVC` are only meaningful after `ADC`/`SBC`/`BIT`.
 For exact flag effects, bytes, and cycle counts per addressing mode, read
 `references/instruction-set-6510.md`.
 
 ## Hexadecimal
 
 Addresses 0-65535 = `$0000`-`$FFFF`. Prefix hex with `$`. A 16-bit value is split
-low-byte/high-byte: `$1400` = lo `$00`, hi `$14`. `SYS 49152` and `SYS $C000` and
-`SYS 12*4096` all target the same address.
+low-byte/high-byte: `$1400` = lo `$00`, hi `$14`. `SYS 49152` and
+`SYS 12*4096` target the same address. BASIC V2 has no hex literals: `SYS $C000` is
+a `?SYNTAX ERROR`.
 
 ## 64MON monitor
 
@@ -161,10 +163,13 @@ POKE 785,0 : POKE 786,192 : REM USR vector -> $C000
 ```
 
 Other routes (deeper): replacing a **page-3 I/O vector** (e.g. CHROUT at $0326),
-hooking the **IRQ vector** `CINV $0314/$0315` (disable interrupts first; end with
-`RTI` if you serviced the CIA — see **c64-cia**), and the **CHRGET wedge** for
-adding BASIC commands. The RTS-to-BASIC convention applies to SYS and USR; an IRQ
-handler ends with RTI instead.
+hooking the **IRQ vector** `CINV $0314/$0315` (disable interrupts first — see
+**c64-cia**), and the **CHRGET wedge** for adding BASIC commands. The RTS-to-BASIC
+convention applies to SYS and USR only. A `$0314` handler ends with `JMP $EA31`
+(continue the KERNAL IRQ) or, once it has acknowledged the interrupt, `JMP $EA81`
+(restore registers and return). **Never end it with a bare `RTI`**: the KERNAL has
+already pushed A/X/Y, so `RTI` would pop those and crash. A bare `RTI` is only for
+a handler on the hardware vector `$FFFE`, after restoring what it saved itself.
 
 ## Where to put ML code
 
@@ -186,7 +191,8 @@ editor/assembler (faster, debuggable, save to disk/tape).
 - Forgetting the final `RTS` — your SYS never returns and the C64 hangs/crashes.
 - `(zp),Y` only takes Y; `(zp,X)` only takes X. They are not interchangeable.
 - The pointer for `(zp),Y` is two bytes in **zero page** — a 16-bit address there.
-- After `CMP`, carry is the *unsigned* comparison; signed needs N⊕V.
+- After `CMP`, carry is the *unsigned* comparison; signed needs
+  `SEC`/`SBC` and then N⊕V, because `CMP` leaves V unchanged.
 - `JMP ($xxFF)` on NMOS fetches the high byte from `$xx00`, not the next page.
 - Touching `$0001` mid-routine can bank out the KERNAL/IRQ — keep `SEI` around it
   and restore the previous value.

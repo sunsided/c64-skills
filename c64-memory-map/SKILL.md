@@ -68,12 +68,17 @@ Default `$0001` = `$37` → BASIC + KERNAL + I/O all visible (38K free BASIC RAM
 ```
 
 ```basic
-POKE 1, PEEK(1) AND 254 : REM clear LORAM -> swap BASIC ROM for RAM
+10 FOR I=40960 TO 49151:POKE I,PEEK(I):NEXT : REM copy BASIC ROM to the RAM below
+20 POKE 1, PEEK(1) AND 254 : REM clear LORAM -> swap BASIC ROM for RAM
 ```
+
+Never run line 20 without line 10: BASIC itself executes from that ROM, so without
+the copy the interpreter vanishes mid-statement.
 
 **Note:** a write (POKE) to a ROM address always lands in the **RAM underneath**;
 a read returns the ROM. So you can keep e.g. a hi-res bitmap under the BASIC ROM
-and edit it without banking.
+and overwrite whole bytes without banking. Read-modify-write (e.g. setting one pixel)
+still needs the ROM banked out, or a shadow copy, since the read returns ROM.
 
 ## Bank configurations
 

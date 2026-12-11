@@ -71,19 +71,20 @@ clobbering your program, read it through a channel with GET#:
 40 ...                    : REM read & print each entry, then CLOSE 1
 ```
 
-(The full byte-walk is fiddly; the simple `LOAD"$",8 : LIST` is what most users
-want.)
+(The full byte-walk is fiddly; the simple `LOAD"$",8`, then `LIST` as a separate
+entry, is what most users want.)
 
 ## The command channel (channel 15) — DOS commands
 
 Open secondary address **15** to talk to the drive's DOS. Send commands with
-PRINT#; read results/errors with INPUT#.
+PRINT#; read results/errors with INPUT#. `INPUT#` and `GET#` only work inside a
+program (direct mode gives `?ILLEGAL DIRECT`), hence the line numbers.
 
 ```basic
-OPEN 15,8,15                 : REM open the command channel
-PRINT#15,"<command>"
-INPUT#15,EN,EM$,ET,ES        : REM read error channel: number, message, track, sector
-CLOSE 15
+10 OPEN 15,8,15              : REM open the command channel
+20 PRINT#15,"<command>"
+30 INPUT#15,EN,EM$,ET,ES     : REM read error channel: number, message, track, sector
+40 CLOSE 15
 ```
 
 Standard 1541 DOS commands (sent as the PRINT# string):
@@ -109,11 +110,13 @@ status is **00, OK, 00, 00**. The drive light blinking means an uncleared error.
 10 OPEN 15,8,15
 20 PRINT#15,"S0:OLDFILE"
 30 INPUT#15,EN,EM$,ET,ES
-40 PRINT EN;EM$;ET;ES        : REM e.g.  62 FILE NOT FOUND 00 00
+40 PRINT EN;EM$;ET;ES        : REM e.g.  1 FILES SCRATCHED 1  0
 50 CLOSE 15
 ```
 
-`EN` = error number, `EM$` = message text, `ET`/`ES` = track/sector. Reading the
+`EN` = error number, `EM$` = message text, `ET`/`ES` = track/sector. Codes below 20
+are not errors, so test `EN>=20`, not `EN<>0`. A SCRATCH that ran answers `01, FILES
+SCRATCHED` with the number of files deleted in `ET` (0 if none matched). Reading the
 channel also clears the error and stops the blinking light.
 
 ## Sequential data files
@@ -122,12 +125,12 @@ For your own data (not programs), use a data channel (sa 2–14) with a file typ
 and mode in the name:
 
 ```basic
-OPEN 2,8,2,"NAME,S,W"   : REM open SEQ file for Write
-PRINT#2,"DATA";CHR$(13);"MORE"
-CLOSE 2
-OPEN 2,8,2,"NAME,S,R"   : REM re-open for Read
-INPUT#2,A$
-CLOSE 2
+10 OPEN 2,8,2,"NAME,S,W"   : REM open SEQ file for Write
+20 PRINT#2,"DATA";CHR$(13);"MORE"
+30 CLOSE 2
+40 OPEN 2,8,2,"NAME,S,R"   : REM re-open for Read
+50 INPUT#2,A$
+60 CLOSE 2
 ```
 
 Separator pitfall (same as tape): `PRINT#` to disk needs RETURN (`CHR$(13)`) or
@@ -155,7 +158,7 @@ PRG manual leaves the REL record protocol to the disk drive manual.
 - **"How do I delete a file?"** `OPEN 15,8,15: PRINT#15,"S0:NAME": CLOSE 15`.
 - **"How do I format a disk?"** `OPEN 15,8,15,"N0:MYDISK,42": CLOSE 15`.
 - **"Why is the drive light blinking?"** An error is set — read channel 15 with
-  `INPUT#15,EN,EM$,ET,ES` to see and clear it.
+  `INPUT#15,EN,EM$,ET,ES` (from a program line) to see and clear it.
 
 ## How to read the references
 

@@ -84,7 +84,8 @@ WRITE (INT MASK): S/C  x  x  FLG SP ALRM TB TA
         LDA #%10000001     ; bit7=1 (set) + TA bit -> enable Timer A interrupt
         STA $DC0D
         LDA #%01111111     ; bit7=0 (clear) + all bits -> disable all sources
-        STA $DC0D          ; common at IRQ-setup time to clear pending CIA IRQs
+        STA $DC0D          ; masks only: an already-pending IRQ stays pending
+        LDA $DC0D          ; reading the ICR is what clears pending IRQs
 ```
 
 ## Control registers (CRA/CRB, +$E/+$F)
@@ -105,10 +106,10 @@ alarm instead of the clock).
         STA $0314          ; CINV — KERNAL IRQ vector lo
         LDA #>handler
         STA $0315          ; CINV hi
-        LDA #$01           ; Timer A latch = period (low byte)...
-        STA $DC04
-        LDA #$00
-        STA $DC05          ; ...high byte
+        LDA #$25           ; Timer A latch = period - 1, in cycles:
+        STA $DC04          ; $4025 = 60 Hz on PAL (use $4295 on NTSC)
+        LDA #$40
+        STA $DC05          ; high byte; a tiny latch hangs the machine in IRQs
         LDA #%10000001     ; ICR: set-mask, enable Timer A
         STA $DC0D
         LDA #%00010001     ; CRA: LOAD latch + START, continuous
@@ -119,7 +120,7 @@ alarm instead of the clock).
 handler:
         LDA $DC0D          ; READ + CLEAR the CIA1 ICR (releases IRQ)
         ; ... do periodic work ...
-        JMP $EA31          ; chain to the KERNAL IRQ handler (or $EA81 for RTI-only)
+        JMP $EA31          ; chain to the KERNAL IRQ handler (or $EA81 to just restore A/X/Y + RTI)
 ```
 
 To stop scanning the keyboard/jiffy and own the IRQ entirely, you can clear the

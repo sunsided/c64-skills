@@ -58,7 +58,8 @@ The classic launcher is a single line like `10 SYS 2064`. Find the `SYS` token
 (`$9E`), the digits after it are PETSCII text — that decimal number is the **entry
 point** of the machine code. Common ones: `2061` ($080D), `2064` ($0810),
 `49152` ($C000). Disassemble starting there. A one-line stub at `$0801` typically
-occupies `$0801`–`$080C`, so code at `$080D`/`$0810` sits right after it.
+occupies `$0801`–`$080C` (one byte more if there is a space after `SYS`), so code at
+`$080D`/`$0810` sits right after it.
 
 To read the SYS target fast: dump bytes from `$0801`, skip the 4 link/lineno
 bytes, expect `$9E`, then ASCII digits up to `$00`.

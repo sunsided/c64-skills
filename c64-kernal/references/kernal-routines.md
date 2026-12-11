@@ -895,6 +895,9 @@
   routine. The accumulator contains the most significant byte, the X index
   register contains the next most significant byte, and the Y index
   register contains the least significant byte.
+  [Editor's note: the PRG has the byte order backwards. In the ROM, A is the
+  LEAST significant byte ($A2), X the middle byte ($A1) and Y the MOST
+  significant byte ($A0).]
 
   EXAMPLE:
 
@@ -1247,6 +1250,11 @@
   most significant byte, the X index register the next most significant
   byte, and the Y index register the least significant byte of the initial
   time setting (in jiffies).
+  [Editor's note: the PRG has the byte order backwards. In the ROM, A is the
+  LEAST significant byte ($A2), X the middle byte ($A1) and Y the MOST
+  significant byte ($A0). The steps and example below repeat the error:
+  load A with the LSB and Y with the MSB. Also, 3600 jiffies is 1 minute,
+  not 10.]
 
   How to Use:
     1) Load the accumulator with the MSB of the 3-byte number to set the

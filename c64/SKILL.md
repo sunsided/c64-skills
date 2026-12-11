@@ -76,7 +76,7 @@ Full detail, the `$01` banking-bit table, and the PLA logic → **c64-memory-map
   **control port 2**. Detail → **c64-game-ports**.
 - **What does the C= (Commodore) key do?** With SHIFT it toggles the
   upper-case/graphics vs upper/lower-case character set; held with a number key it
-  selects one of the second set of text colors; it can also slow listings. →
+  selects one of the second set of text colors. (Slowing a LIST is CTRL, not C=.) →
   **c64-keyboard**.
 - **How do I see a disk directory?** `LOAD"$",8` then `LIST`. → **c64-disk**.
 - **How do I list a tape "directory"?** Tape is sequential — there is **no**

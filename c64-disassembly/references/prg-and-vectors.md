@@ -57,15 +57,18 @@ Common token bytes you will meet decoding a launcher:
 Bytes at `$0801` for that exact line:
 
 ```
-$0801: 0B 08      ; link -> $080B (next line)
+$0801: 0C 08      ; link -> $080C (next line)
 $0803: 0A 00      ; line number 10
 $0805: 9E         ; SYS token
 $0806: 20         ; space (PETSCII)
 $0807: 32 30 36 34 ; "2064"  (PETSCII digits)
 $080B: 00         ; end of line
 $080C: 00 00      ; link = 0000 -> end of program
-$080D / $0810: ... machine code ...
+$080E...          ; first free byte; `SYS 2064` expects the code at $0810
 ```
+
+Without the space (`10SYS2061`) everything after `$9E` moves down one byte, the link is
+`$080B`, and code can start at `$080D`.
 
 To extract the SYS target programmatically: from `$0801`, skip 4 bytes
 (link+lineno), confirm `$9E`, skip any spaces, then read PETSCII digit bytes

@@ -164,7 +164,8 @@ lines also brought out here, see **c64-cia**.
 A 44-pin edge connector exposing the full address bus, data bus, R/W, clocks,
 /IRQ, /NMI, /DMA, and four decode lines:
 
-- **/ROML** ($8000) and **/ROMH** ($E000): cartridge ROM banks.
+- **/ROML** ($8000) and **/ROMH** ($A000 for 16K cartridges, $E000 only in Ultimax
+  mode): cartridge ROM banks.
 - **/I/O1** ($DE00–$DEFF) and **/I/O2** ($DF00–$DFFF): cartridge I/O windows.
 - **/EXROM** and **/GAME**: the two control inputs that tell the PLA how to bank
   the cartridge in. Pulling these (with the cart ROM at $8000 containing the
@@ -190,7 +191,9 @@ for the full address-translation table and turn-on program.
 - **"What device number is the printer / screen / disk / RS-232?"** Printer 4 (or
   5), screen 3, disk 8, RS-232 2, tape 1, keyboard 0.
 - **"How do I open a printer channel and print?"** `OPEN 4,4: PRINT#4,"TEXT": CLOSE 4`.
-- **"How do I redirect LIST to the printer?"** `OPEN 4,4: CMD 4: LIST: PRINT#4: CLOSE 4`.
+- **"How do I redirect LIST to the printer?"** `OPEN 4,4: CMD 4: LIST`, then
+  as a **separate** entry `PRINT#4: CLOSE 4`. `LIST` always returns to READY, so
+  anything after it on the same line never runs.
 - **"How many devices on the serial bus?"** Up to 5, addresses 4–31.
 
 ## How to read the references
