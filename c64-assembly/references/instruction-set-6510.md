@@ -147,7 +147,7 @@
   |  Absolute,X    |   AND Oper,X          |    3D   |    3    |    4*    |
   |  Absolute,Y    |   AND Oper,Y          |    39   |    3    |    4*    |
   |  (Indirect,X)  |   AND (Oper,X)        |    21   |    2    |    6     |
-  |  (Indirect,Y)  |   AND (Oper),Y        |    31   |    2    |    5     |
+  |  (Indirect),Y  |   AND (Oper),Y        |    31   |    2    |    5     |
   +----------------+-----------------------+---------+---------+----------+
   * Add 1 if page boundary is crossed.
 
