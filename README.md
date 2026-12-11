@@ -57,7 +57,9 @@ directories; what differs per agent is *which* directory it scans.
 ```
 
 Symlink is the default, so editing a skill here updates every install. `--help`
-lists all options. After installing, restart the agent; in Claude Code run
+lists all options. Existing symlinks are replaced; an existing real folder with a
+skill's name is only overwritten with `--force` (needed to refresh a `--copy`
+install). After installing, restart the agent; in Claude Code run
 `/skills` to confirm they loaded.
 
 ### Where each agent looks

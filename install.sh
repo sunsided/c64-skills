@@ -13,32 +13,22 @@
 #   ./install.sh --opencode --kilo     # each agent's own global skills dir
 #   ./install.sh --to ./myproj/.claude/skills   # an explicit directory
 #   ./install.sh --agents --copy       # copy instead of symlink
+#   ./install.sh --agents --copy --force   # replace existing real folders (e.g. older copies)
+#
+# Existing symlinks are replaced. An existing real folder with a skill's name is
+# left alone, and nothing is installed, unless --force is given.
 #
 set -euo pipefail
 
-SKILLS=(
-  c64
-  c64-basic
-  c64-graphics
-  c64-sprites
-  c64-vic-ii
-  c64-sid
-  c64-assembly
-  c64-kernal
-  c64-memory-map
-  c64-cia
-  c64-io
-  c64-disk
-  c64-tape
-  c64-game-ports
-  c64-petscii
-  c64-keyboard
-  c64-hardware
-  c64-disassembly
-)
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+SKILLS=()
+for f in "$SRC"/c64*/SKILL.md; do
+  d="${f%/SKILL.md}"
+  SKILLS+=("${d##*/}")
+done
 
 mode="symlink"
+force=0
 declare -a targets=()
 
 usage() {
@@ -54,6 +44,7 @@ while [ $# -gt 0 ]; do
     --to)       shift; [ $# -gt 0 ] || { echo "--to needs a directory" >&2; exit 1; }; targets+=("$1") ;;
     --copy)     mode="copy" ;;
     --symlink)  mode="symlink" ;;
+    --force)    force=1 ;;
     -h|--help)  usage; exit 0 ;;
     *) echo "unknown argument: $1" >&2; usage; exit 1 ;;
   esac
@@ -67,7 +58,9 @@ if [ ${#targets[@]} -eq 0 ]; then
   exit 1
 fi
 
-for dest in "${targets[@]}"; do
+# Check every target before changing any: the rm -rf further down is destructive.
+for i in "${!targets[@]}"; do
+  dest="${targets[$i]}"
   mkdir -p -- "$dest"
   # Resolve to a real path and refuse a destination that is the source repo or
   # nested inside it: the rm -rf below would delete the canonical skill dirs.
@@ -78,6 +71,24 @@ for dest in "${targets[@]}"; do
       echo "install into a different directory (e.g. ~/.claude/skills or ~/.agents/skills)." >&2
       exit 1 ;;
   esac
+  for s in "${SKILLS[@]}"; do
+    old="$dest_real/$s"
+    # The reverse case: this repo is cloned at, or below, a path we would delete.
+    case "$SRC/" in
+      "$old"/* )
+        echo "refusing to install into $dest_real: $old contains this repo ($SRC)." >&2
+        echo "move the clone elsewhere first." >&2
+        exit 1 ;;
+    esac
+    if [ "$force" = 0 ] && [ -e "$old" ] && [ ! -L "$old" ]; then
+      echo "refusing to replace $old: it is not a symlink. Pass --force to overwrite it." >&2
+      exit 1
+    fi
+  done
+  targets[$i]="$dest_real"
+done
+
+for dest_real in "${targets[@]}"; do
   for s in "${SKILLS[@]}"; do
     rm -rf -- "${dest_real:?}/$s"
     if [ "$mode" = copy ]; then
